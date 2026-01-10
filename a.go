@@ -529,7 +529,6 @@ func fixCycleParity(doubledB [][]int, cycle [][2]int, targetNode int) {
 func computeMaxFlow(cap [][]int, s, t, n int) ([][]int, int) {
 	flow := make([][]int, n)
 	for i := range flow {
-		flow[i] = make([][2]int, n) // not used, just allocating row
 		flow[i] = make([]int, n)
 	}
 	maxFlow := 0
