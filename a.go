@@ -620,11 +620,45 @@ func main() {
 type Query struct {
 	ga, la, gb, lb int
 }
+
+type Edge struct {
+	to int
+	next *Edge
+}
+type Graph struct {
+	numNodes int
+	head     []*Edge  // head of linked list for each node
+}
+func NewGraph(n int) *Graph {
+	return &Graph{
+		numNodes: n,
+		head:     make([]*Edge, n),
+	}
+}
+
+func (g *Graph) AddEdge(u, v int) {
+	g.head[u] = &Edge{to: v, next: g.head[u]}
+	g.head[v] = &Edge{to: u, next: g.head[v]}
+}
+
 func mian(N, S, L, M, K, P int) {
 	var Q int
 	fmt.Scan(&Q)
 	queries := make([]Query, Q)
+
 	for i := range Q {
 		fmt.Scan(&queries[i].ga, &queries[i].la, &queries[i].gb, &queries[i].lb)
+	}
+
+	graph := NewGraph(N * L)
+	nodeIndex := func(g, l int) int {
+		return g*L + l
+	}
+
+	for _, q := range queries {
+		graph.AddEdge(
+			nodeIndex(q.ga, q.la),
+			nodeIndex(q.gb, q.lb),
+		)
 	}
 }
