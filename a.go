@@ -562,7 +562,7 @@ func computeMaxFlow(cap [][]int, s, t, n int) ([][]int, int) {
 	return flow, maxFlow
 }
 
-func main() {
+func test_f_factor_solver() {
 	// Example Graph:
 	// 0 -- 1
 	// |  / |
@@ -605,5 +605,26 @@ func main() {
 		}
 	} else {
 		fmt.Println("No f-factor found.")
+	}
+}
+
+func main() {
+	var N, S, L, M, K, P int
+	fmt.Scan(&N, &S, &L)
+	fmt.Scan(&M, &K, &P)
+	for range 5 {
+		mian(N, S, L, M, K, P)
+	}
+}
+
+type Query struct {
+	ga, la, gb, lb int
+}
+func mian(N, S, L, M, K, P int) {
+	var Q int
+	fmt.Scan(&Q)
+	queries := make([]Query, Q)
+	for i := range Q {
+		fmt.Scan(&queries[i].ga, &queries[i].la, &queries[i].gb, &queries[i].lb)
 	}
 }
