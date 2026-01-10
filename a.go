@@ -11,28 +11,6 @@ type FFactorSolver struct {
 	C [][]int // Adjacency matrix
 }
 
-// NewFFactorSolver initializes the solver.
-// adjacencyMatrix: n x n matrix.
-// k: target degree (even).
-func NewFFactorSolver(adjacencyMatrix [][]int, k int) (*FFactorSolver, error) {
-	n := len(adjacencyMatrix)
-	if n == 0 {
-		return nil, fmt.Errorf("empty matrix")
-	}
-	if len(adjacencyMatrix[0]) != n {
-		return nil, fmt.Errorf("matrix must be square")
-	}
-	if k%2 != 0 {
-		return nil, fmt.Errorf("target degree k must be even, got %d", k)
-	}
-
-	return &FFactorSolver{
-		n: n,
-		k: k,
-		C: adjacencyMatrix,
-	}, nil
-}
-
 // Solve executes the algorithm.
 // Returns the symmetric adjacency matrix of the f-factor, or nil if none exists.
 func (s *FFactorSolver) Solve() [][]int {
@@ -584,8 +562,6 @@ func computeMaxFlow(cap [][]int, s, t, n int) ([][]int, int) {
 	return flow, maxFlow
 }
 
-// --- Main ---
-
 func main() {
 	// Example Graph:
 	// 0 -- 1
@@ -600,9 +576,11 @@ func main() {
 	}
 	k := 2
 
-	solver, err := NewFFactorSolver(adj, k)
-	if err != nil {
-		panic(err)
+	n := len(adj)
+	solver:= &FFactorSolver{
+		n: n,
+		k: k,
+		C: adj,
 	}
 
 	result := solver.Solve()
