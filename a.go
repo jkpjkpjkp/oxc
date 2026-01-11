@@ -22,9 +22,12 @@ func mian(N, S, L, M, K, P int) {
 	}
 
 	if M/P*K/L < S {
-		// TODO: split leaf into pseudo leafs
+		// TODO: 1:3 or 1:7 case,
+		// (please think on how to best do it)
+		// a viable solution is we add so may inter-leaf edges in the first part that still, the leaf-graph become S-regular (this means adding 7* more edges)
+		// then remove these pseudo edges in following stages. 
 	}
-	graph := NewGraph(N * L, M/P*K/L)
+	graph := NewGraph(N * L, S)
 	for _, q := range queries {
 		graph.AddEdge(
 			q.a.g*L+q.a.l,
@@ -49,7 +52,7 @@ func mian(N, S, L, M, K, P int) {
     
 	plane_split := kFactor(graph, P)
 	for _, plane := range plane_split {
-		
+
 	}
 }
 
