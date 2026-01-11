@@ -3,9 +3,10 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math"
 	"math/rand"
 	"os"
+	"log"
+	"math"
 )
 
 // Global fast I/O
@@ -341,12 +342,33 @@ func kFactor(g *Graph, k int) []*Graph {
 // PART 1: Graph Data Structures
 // ============================================================================
 
+// Graph represents a d-regular multigraph.
+type Graph struct {
+	n     int
+	d     int
+	edges [][]int // Adjacency list
+}
+
+func NewGraph(n, d int) *Graph {
+	return &Graph{
+		n:     n,
+		d:     d,
+		edges: make([][]int, n),
+	}
+}
+
+func (g *Graph) AddEdge(u, v int) {
+	g.edges[u] = append(g.edges[u], v)
+	g.edges[v] = append(g.edges[v], u)
+}
+
 // RemoveEdge removes a single instance of edge (u, v) from the graph.
 func (g *Graph) RemoveEdge(u, v int) {
 	removeOne := func(slice []int, val int) []int {
 		for i, x := range slice {
 			if x == val {
-				return append(slice[:i], slice[i+1:]...) // Remove preserving order isn't strictly necessary but clean
+				// Remove preserving order isn't strictly necessary but clean
+				return append(slice[:i], slice[i+1:]...)
 			}
 		}
 		return slice
