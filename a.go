@@ -13,21 +13,23 @@ func main() {
 	}
 }
 
+type Leaf struct {
+	g, l int // group, leaf
+}
 type Query struct {
-	a [2]int
-	b [2]int
+	a, b Leaf
 }
 
 type Graph struct {
 	n     int
-	k     int // guaranteed k-regular
+	d     int // guaranteed d-regular
 	edges [][]int
 }
 
-func NewGraph(n, k int) *Graph {
+func NewGraph(n, d int) *Graph {
 	return &Graph{
 		n:     n,
-		k:     k,
+		d:     d,
 		edges: make([][]int, n),
 	}
 }
@@ -42,7 +44,7 @@ func mian(N, S, L, M, K, P int) {
 	fmt.Scan(&Q)
 	queries := make([]Query, Q)
 	for i := range Q {
-		fmt.Scan(&queries[i].a[0], &queries[i].a[1], &queries[i].b[0], &queries[i].b[1])
+		fmt.Scan(&queries[i].a.g, &queries[i].a.l, &queries[i].b.g, &queries[i].b.l)
 	}
 
 	if M/P*K/L < S {
@@ -51,15 +53,15 @@ func mian(N, S, L, M, K, P int) {
 	graph := NewGraph(N * L, M/P*K/L)
 	for _, q := range queries {
 		graph.AddEdge(
-			q.a[0]*L+q.a[1],
-			q.b[0]*L+q.b[1],
+			q.a.g*L+q.a.l,
+			q.b.g*L+q.b.l,
 		)
 	}
 
 	// into regular graph
 	var deficits []int
 	for i := range N*L {
-		for range graph.k-len(graph.edges[i]) {
+		for range graph.d-len(graph.edges[i]) {
 			deficits = append(deficits, i)
 		}
 	}
@@ -71,4 +73,38 @@ func mian(N, S, L, M, K, P int) {
 		)
 	}
     
+
+}
+
+func kFactor(graph Graph, k int) {
+	
+}
+
+type FlowEdge struct {
+	v, c int
+	back *FlowEdge
+}
+type FlowGraph struct {
+	n     int
+	edges [][]FlowEdge
+}
+
+func (g *FlowGraph) AddEdge(u, v, c int) {
+	edge := FlowEdge{
+		v: v,
+		c: c,
+	}
+	back := FlowEdge{
+		v: u,
+		c: 0,
+	}
+	edge.back = &back
+	back.back = &edge
+	g.edges[u] = append(g.edges[u], edge)
+	g.edges[v] = append(g.edges[v], back)
+}
+
+func dinic(g *FlowGraph, s, t int) int {
+	// TODO: implement
+	return 0
 }
