@@ -239,6 +239,8 @@ func mian(N, S, L, M, K, P int) {
 							if id != -1 {
 								queryOXC[id] = m
 								results[id].oxc = p*oxcsPerPlane + m
+								// print p and m
+								fmt.Printf("Query %d assigned to OXC %d (Plane %d, oxcsPerPlane: %d)\n", id, p, m, oxcsPerPlane)
 							}
 						}
 					}
@@ -363,6 +365,8 @@ func mian(N, S, L, M, K, P int) {
 										rNode := v - L
 										link := rNode % K
 										spineID := p*spinesPerPlane + s
+										// print p and s
+										fmt.Printf("Query %d assigned to Spine %d (Plane %d), spinesPerPlane: %d\n", id, p, s, spinesPerPlane)
 
 										if isSource {
 											results[id].spineA = spineID
@@ -839,6 +843,8 @@ func (s *section4Solver) constructPath(target int) []int {
 func kFactor(g *Graph, k int) ([]*Graph, error) {
 	if k == 0 {
 		return nil, fmt.Errorf("k cannot be 0")
+	} else if k == g.d {
+		return []*Graph{g}, nil
 	}
 	if g.d%k != 0 {
 		// Just for robustness in non-exact scenarios, we can try best effort
