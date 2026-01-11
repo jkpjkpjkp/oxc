@@ -701,13 +701,14 @@ type Query struct {
 
 type Graph struct {
 	n     int
-	k     int  // node deg upper bound
+	k     int  // guaranteed k-regular
 	edges [][]int
 }
 
-func NewGraph(n int) *Graph {
+func NewGraph(n, k int) *Graph {
 	return &Graph{
 		n:     n,
+		k:     k,
 		edges: make([][]int, n),
 	}
 }
@@ -724,7 +725,11 @@ func mian(N, S, L, M, K, P int) {
 	for i := range Q {
 		fmt.Scan(&queries[i].a[0], &queries[i].a[1], &queries[i].b[0], &queries[i].b[1])
 	}
-	graph := NewGraph(N * L)
+
+	if M/P*K/L < S {
+		// TODO: split leaf into pseudo leafs
+	}
+	graph := NewGraph(N * L, M/P*K/L)
 	for _, q := range queries {
 		graph.AddEdge(
 			q.a[0]*L + q.a[1],
