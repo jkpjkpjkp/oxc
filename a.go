@@ -20,7 +20,7 @@ type Query struct {
 
 type Graph struct {
 	n     int
-	k     int  // guaranteed k-regular
+	k     int // guaranteed k-regular
 	edges [][]int
 }
 
@@ -51,14 +51,24 @@ func mian(N, S, L, M, K, P int) {
 	graph := NewGraph(N * L, M/P*K/L)
 	for _, q := range queries {
 		graph.AddEdge(
-			q.a[0]*L + q.a[1],
-			q.b[0]*L + q.b[1],
+			q.a[0]*L+q.a[1],
+			q.b[0]*L+q.b[1],
 		)
 	}
 
-	// TODO: add edges to regular
-
-
-
-
+	// into regular graph
+	var deficits []int
+	for i := range N*L {
+		for range graph.k-len(graph.edges[i]) {
+			deficits = append(deficits, i)
+		}
+	}
+	mid := len(deficits) / 2
+	for i := range mid {
+		graph.AddEdge(
+			deficits[i],
+			deficits[i+mid],
+		)
+	}
+    
 }
