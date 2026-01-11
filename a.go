@@ -13,32 +13,6 @@ func main() {
 	}
 }
 
-type Leaf struct {
-	g, l int // group, leaf
-}
-type Query struct {
-	a, b Leaf
-}
-
-type Graph struct {
-	n     int
-	d     int // guaranteed d-regular
-	edges [][]int
-}
-
-func NewGraph(n, d int) *Graph {
-	return &Graph{
-		n:     n,
-		d:     d,
-		edges: make([][]int, n),
-	}
-}
-
-func (g *Graph) AddEdge(u, v int) {
-	g.edges[u] = append(g.edges[u], v)
-	g.edges[v] = append(g.edges[v], u)
-}
-
 func mian(N, S, L, M, K, P int) {
 	var Q int
 	fmt.Scan(&Q)
@@ -73,12 +47,44 @@ func mian(N, S, L, M, K, P int) {
 		)
 	}
     
-	kfactors
+	plane_split := kFactor(graph, P)
+	for _, plane := range plane_split {
+		
+	}
 }
+
+type Leaf struct {
+	g, l int // group, leaf
+}
+type Query struct {
+	a, b Leaf
+}
+
+type Graph struct {
+	n     int
+	d     int // guaranteed d-regular
+	edges [][]int
+}
+
+func NewGraph(n, d int) *Graph {
+	return &Graph{
+		n:     n,
+		d:     d,
+		edges: make([][]int, n),
+	}
+}
+
+func (g *Graph) AddEdge(u, v int) {
+	g.edges[u] = append(g.edges[u], v)
+	g.edges[v] = append(g.edges[v], u)
+}
+
 
 func kFactor(graph Graph, k int) *FlowGraph {
 	f := kFactorGenGraph(graph, k)
 	max_flow = f.Dinic()
+
+	
 }
 
 func kFactorGenGraph(graph Graph, k int) {
@@ -164,6 +170,8 @@ func (g *FlowGraph) AddEdge(u, v, c int) {
 	g.edges[v] = append(g.edges[v], backward)
 }
 
+// Dinic omitted but already implemented
+
 // bfs builds the level graph by calculating the shortest distance from s
 func (g *FlowGraph) bfs(s, t int) bool {
 	for i := range g.level {
@@ -236,3 +244,10 @@ func (g *FlowGraph) Dinic() int {
 	}
 	return maxFlow
 }
+
+
+//
+//  -- regular bipartite graph coloring --
+//
+
+
