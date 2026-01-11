@@ -949,75 +949,33 @@ func FindKFactor(g *Graph, k int) ([][2]int, error) {
 	}
 	return result, nil
 }
-
-// getOddCycles finds disjoint odd cycles in H. Even cycles are fixed immediately.
 func getOddCycles(n int, twoB [][]int) [][]int {
-	oddCycles := [][]int{}
-	visited := make([]bool, n)
+	for {
+		oddCycles := [][]int{}
+		// Global visited for this pass to ensure disjoint odd cycles
+		globalVisited := make([]bool, n)
+		
+		// Flag to indicate if we fixed an even cycle and need to restart
+		restart := false
 
-	// Helper: immediately fix even cycle by alternating +2/-2
-	fixEven := func(cycle []int) {
-		op := 2
-		for i := 0; i < len(cycle); i++ {
-			u, v := cycle[i], cycle[(i+1)%len(cycle)]
-			twoB[u][v] += op
-			twoB[v][u] += op
-			op = -op
+		// Helper: immediately fix even cycle by alternating +1/-1
+		// Adding +/- 1 to an Odd number makes it Even (removes it from H).
+		fixEven := func(cycle []int) {
+			op := 1 // CORRECTED: Was 2, must be 1 to flip parity
+			for i := 0; i < len(cycle); i++ {
+				u, v := cycle[i], cycle[(i+1)%len(cycle)]
+				twoB[u][v] += op
+				twoB[v][u] += op
+				op = -op
+			}
 		}
-	}
 
-	for i := 0; i < n; i++ {
-		if !visited[i] {
-			// DFS to find a cycle
-			path := []int{}
-			pos := make(map[int]int)
-
-			var dfs func(u, p int) bool
-			dfs = func(u, p int) bool {
-				if idx, ok := pos[u]; ok {
-					// Cycle detected
-					cycle := append([]int{}, path[idx:]...)
-					if len(cycle)%2 == 0 {
-						fixEven(cycle)
-						// H changed, restart search is safest
-						return true
-					} else {
-						// Found odd cycle, save and stop this branch
-						oddCycles = append(oddCycles, cycle)
-						for _, node := range cycle {
-							visited[node] = true
-						}
-						return false
-					}
-				}
-				if visited[u] {
-					return false
-				}
-
-				pos[u] = len(path)
-				path = append(path, u)
-				visited[u] = true // Mark temporarily visited for this path
-
-				for v := 0; v < n; v++ {
-					if v == p {
-						continue
-					}
-					// Edge in H?
-					isH := (twoB[u][v]%2 != 0) || (u == v && twoB[u][v]%4 != 0)
-					if isH {
-						if dfs(v, u) {
-							return true
-						}
-					}
-				}
-
-				delete(pos, u)
-				path = path[:len(path)-1]
-				visited[u] = false // Backtrack
-				return false
+		for i := 0; i < n; i++ {
+			if globalVisited[i] {
+				continue
 			}
 
-			// Check if node has any H edges
+			// Check if node has any H edges before starting DFS
 			hasH := false
 			for v := 0; v < n; v++ {
 				if (twoB[i][v]%2 != 0) || (i == v && twoB[i][v]%4 != 0) {
@@ -1025,16 +983,81 @@ func getOddCycles(n int, twoB [][]int) [][]int {
 					break
 				}
 			}
-			if hasH {
-				if dfs(i, -1) {
-					// If we fixed an even cycle, we should restart cleanly
-					// to avoid state issues.
-					return getOddCycles(n, twoB)
+			if !hasH {
+				continue
+			}
+
+			// DFS to find a cycle in the component
+			path := []int{}
+			pos := make(map[int]int)
+			
+			var dfs func(u, p int) bool
+			dfs = func(u, p int) bool {
+				pos[u] = len(path)
+				path = append(path, u)
+				
+				// Identify neighbors in H
+				for v := 0; v < n; v++ {
+					if v == p { continue }
+					
+					// Edge in H?
+					isH := (twoB[u][v]%2 != 0) || (u == v && twoB[u][v]%4 != 0)
+					if !isH { continue }
+
+					if idx, found := pos[v]; found {
+						// Cycle detected
+						cycle := append([]int{}, path[idx:]...)
+						
+						if len(cycle)%2 == 0 {
+							// Found Even Cycle: Fix it and Restart the entire scan
+							fixEven(cycle)
+							restart = true
+							return true 
+						} else {
+							// Found Odd Cycle: Record it
+							// Mark nodes as globally visited so we find disjoint cycles
+							oddCycles = append(oddCycles, cycle)
+							for _, node := range cycle {
+								globalVisited[node] = true
+							}
+							return true // Stop this DFS branch, move to next i
+						}
+					}
+					
+					// If v is already visited globally (part of another odd cycle), skip
+					if globalVisited[v] {
+						continue
+					}
+
+					// Recurse
+					if dfs(v, u) {
+						return true
+					}
 				}
+				
+				// Backtrack
+				delete(pos, u)
+				path = path[:len(path)-1]
+				return false
+			}
+
+			if dfs(i, -1) {
+				if restart {
+					break // Break inner loop to restart the "forever" loop
+				}
+			} else {
+				// No cycle found from this node, mark as visited to skip redundant checks
+				globalVisited[i] = true
 			}
 		}
+
+		if !restart {
+			// No even cycles were found/fixed in this pass.
+			// We have collected all disjoint odd cycles.
+			return oddCycles
+		}
+		// If restart is true, the loop continues from the top with the updated twoB matrix.
 	}
-	return oddCycles
 }
 
 // applyPathWithLabels applies the alternating operations along the path.
