@@ -115,7 +115,7 @@ func mian(N, S, L, M, K, P int) {
 	}
 
 	// Decompose into P planes
-	planeSubgraphs := kFactor(leafGraph, P)
+	planeSubgraphs, _ := kFactor(leafGraph, P)
 
 	// ---------------------------------------------------------
 	// Step 2 & 3: Process each Plane
@@ -148,7 +148,7 @@ func mian(N, S, L, M, K, P int) {
 
 		// Factor into M/P OXCs
 		// Just run kFactor directly; the greedy approach handles irregularity well enough
-		oxcFactors := kFactor(groupGraph, oxcsPerPlane)
+		oxcFactors, _ := kFactor(groupGraph, oxcsPerPlane)
 
 		// Map Query -> OXC Index (local 0..M/P-1)
 		queryOXC := make(map[int]int)
@@ -246,7 +246,7 @@ func mian(N, S, L, M, K, P int) {
 				}
 				
 				// 4. Factor into S/P Spines
-				spineFactors := kFactor(bipartite, spinesPerPlane)
+				spineFactors, _ := kFactor(bipartite, spinesPerPlane)
 				
 				for s, subg := range spineFactors {
 					for _, e := range subg.edges {
