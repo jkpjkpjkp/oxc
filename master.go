@@ -287,57 +287,6 @@ func mian(N, S, L, M, K, P int) {
 	}
 }
 
-// kFactor decomposes graph into k edge-disjoint subgraphs using a greedy strategy.
-// This is sufficient for the "first half" optimization criteria.
-func kFactor(g *Graph, k int) []*Graph {
-	factors := make([]*Graph, k)
-	for i := 0; i < k; i++ {
-		factors[i] = NewGraph(g.n)
-	}
-	if k == 0 { return factors }
-
-	// Track degrees per factor
-	degs := make([][]int, g.n)
-	for i := range degs {
-		degs[i] = make([]int, k)
-	}
-
-	// Shuffle edges to improve balance
-	indices := make([]int, len(g.edges))
-	for i := range indices { indices[i] = i }
-	rand.Shuffle(len(indices), func(i, j int) { indices[i], indices[j] = indices[j], indices[i] })
-
-	for _, idx := range indices {
-		e := g.edges[idx]
-		u, v := e.u, e.v
-		
-		bestF := -1
-		minMax := int(1e9)
-		
-		// Greedy choice: Minimize max degree of endpoints in the factor
-		for i := 0; i < k; i++ {
-			d1 := degs[u][i]
-			d2 := degs[v][i]
-			mx := d1
-			if d2 > d1 { mx = d2 }
-			
-			// Tie-breaker: sum of degrees
-			score := mx*100000 + (d1 + d2)
-			
-			if score < minMax {
-				minMax = score
-				bestF = i
-			}
-		}
-		
-		factors[bestF].AddEdge(u, v, e.id)
-		degs[u][bestF]++
-		degs[v][bestF]++
-	}
-	
-	return factors
-}
-
 // ============================================================================
 // PART 1: Graph Data Structures
 // ============================================================================
@@ -780,8 +729,8 @@ func (s *section4Solver) constructPath(target int) []int {
 // PART 4: Factorization Logic (Phases 1, 2, 3)
 // ============================================================================
 
-// FactorGraph factors g into d/k k-regular graphs.
-func FactorGraph(g *Graph, k int) ([]*Graph, error) {
+// kFactor factors g into d/k k-regular graphs.
+func kFactor(g *Graph, k int) ([]*Graph, error) {
 	if g.d%k != 0 {
 		return nil, fmt.Errorf("d (%d) is not divisible by k (%d)", g.d, k)
 	}
