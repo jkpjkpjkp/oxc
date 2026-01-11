@@ -1,4 +1,3 @@
-package oxc
 package main
 
 import (
@@ -21,13 +20,11 @@ func main() {
 	fmt.Fscan(reader, &N, &S, &L)
 	fmt.Fscan(reader, &M, &K, &P)
 
-	// The problem requires processing 5 datasets
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		mian(N, S, L, M, K, P)
 	}
 }
 
-// Data structures
 type Query struct {
 	id     int
 	ag, al int
@@ -38,13 +35,11 @@ type Edge struct {
 	u, v int
 	id   int // Query ID, -1 for dummy edges
 }
-
 type Graph struct {
 	n     int
 	edges []Edge
 	adj   [][]int
 }
-
 func NewGraph(n int) *Graph {
 	return &Graph{
 		n:     n,
@@ -52,15 +47,13 @@ func NewGraph(n int) *Graph {
 		adj:   make([][]int, n),
 	}
 }
-
 func (g *Graph) AddEdge(u, v, id int) {
 	g.edges = append(g.edges, Edge{u, v, id})
 	g.adj[u] = append(g.adj[u], v)
 	g.adj[v] = append(g.adj[v], u)
 }
 
-// Result struct to store the routing path
-type Result struct {
+type Result struct { // Result struct to store the routing path
 	spineA, linkA int
 	oxc           int
 	spineB, linkB int
@@ -227,6 +220,7 @@ func mian(N, S, L, M, K, P int) {
 
 				// 3. Regularize Bipartite Graph to degree S/P
 				// This ensures we can find S/P edge-disjoint factors (Spines)
+				// TODO: for bipartite graphs no need to use the (expensive) kFactor routine if time is a constraint. much simpler algs exist
 				degL := make([]int, L)
 				degR := make([]int, numRight)
 				for _, e := range bipartite.edges {
